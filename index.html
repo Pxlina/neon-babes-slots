@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Babes Slots — демо</title>
+<style>
+:root{
+  --bg:#0D0B14; --panel:#171225; --panel2:#1F1832; --line:#2E2547;
+  --gold:#F2C14E; --gold2:#B98A2F; --neon:#FF4D9D; --cyan:#3DE8F0;
+  --text:#F4F0FF; --muted:#8D82A8; --win:#4DE8A0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Manrope','Segoe UI',sans-serif;background:
+  radial-gradient(1200px 600px at 50% -100px,#241A3E 0%,transparent 60%),var(--bg);
+  color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:20px 12px 40px}
+.wrap{width:100%;max-width:920px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.logo{font-size:clamp(20px,3.5vw,28px);font-weight:800;letter-spacing:.02em;
+  background:linear-gradient(90deg,var(--gold),#FFDF8E,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-size:11px;font-weight:700;letter-spacing:.24em;color:var(--neon);-webkit-text-fill-color:var(--neon)}
+.hud{display:flex;gap:10px;align-items:center}
+.chipbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:110px;text-align:center}
+.chipbox .lbl{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.chipbox .val{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--gold)}
+.chipbox.bet .val{color:var(--cyan)}
+
+/* машина */
+.machine{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:22px;padding:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05)}
+.reels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.reel{position:relative;height:clamp(96px,16vw,132px);border-radius:12px;overflow:hidden;
+  background:#0F0C1B;border:1px solid var(--line)}
+.reel .col{position:absolute;left:0;right:0;transition:transform .12s linear}
+.cell{height:clamp(96px,16vw,132px);display:flex;align-items:center;justify-content:center;font-size:clamp(30px,6vw,44px);position:relative}
+.cell img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.cell .tag{position:absolute;left:6px;top:6px;font-size:9px;font-weight:800;background:rgba(13,11,20,.75);
+  border:1px solid var(--gold2);color:var(--gold);border-radius:6px;padding:1px 6px;letter-spacing:.06em}
+.reel.spin .cell{filter:blur(2px) brightness(.9)}
+.cell.hl{outline:3px solid var(--gold);outline-offset:-3px;border-radius:8px;
+  animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{from{filter:brightness(1.1)}to{filter:brightness(1.5)}}
+
+/* управление */
+.controls{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:14px 22px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;transition:transform .1s,filter .15s}
+.btn:active{transform:scale(.96)}
+.btn:disabled{filter:grayscale(.7) brightness(.6);cursor:default}
+.spin{flex:1;background:linear-gradient(180deg,#FF5FA6,var(--neon));color:#fff;
+  box-shadow:0 8px 24px -8px rgba(255,77,157,.6),inset 0 1px 0 rgba(255,255,255,.35);font-size:19px;letter-spacing:.06em}
+.spin:hover:not(:disabled){filter:brightness(1.1)}
+.betbtn{background:var(--panel2);color:var(--cyan);border:1px solid var(--line);font-size:14px;padding:14px 16px}
+.betbtn:hover{border-color:var(--cyan)}
+.msg{margin-top:12px;text-align:center;font-size:15px;font-weight:700;min-height:22px;color:var(--muted)}
+.msg.win{color:var(--win);font-size:20px;text-shadow:0 0 18px rgba(77,232,160,.5)}
+
+/* выплаты */
+.pays{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.pays h3{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.pays .row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.paycard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.paycard img{width:46px;height:46px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 4px}
+.paycard .ico{font-size:30px;display:block;margin-bottom:2px}
+.paycard .nm{font-size:10px;font-weight:800;letter-spacing:.04em;margin-bottom:4px;text-transform:uppercase}
+.paycard .x{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.paycard .x b{color:var(--gold)}
+footer{margin-top:18px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6;max-width:70ch}
+.winline-flash{position:fixed;pointer-events:none;inset:0;background:radial-gradient(circle at 50% 45%,rgba(77,232,160,.18),transparent 60%);
+  opacity:0;transition:opacity .3s}
+.winline-flash.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="winline-flash" id="flash"></div>
+<div class="wrap">
+  <header>
+    <div class="logo">NEON BABES<small>LUCKY SPINS · 18+</small></div>
+    <div class="hud">
+      <div class="chipbox"><div class="lbl">Баланс</div><div class="val" id="balance">1 000</div></div>
+      <div class="chipbox bet"><div class="lbl">Ставка</div><div class="val" id="bet">25</div></div>
+    </div>
+  </header>
+
+  <div class="machine">
+    <div class="reels" id="reels"></div>
+    <div class="controls">
+      <button class="btn betbtn" id="betdown">− СТАВКА</button>
+      <button class="btn spin" id="spinBtn">КРУТИТЬ</button>
+      <button class="btn betbtn" id="betup">СТАВКА +</button>
+    </div>
+    <div class="msg" id="msg">Собери 3+ одинаковых на линии — девушка умножает ставку</div>
+
+    <div class="pays">
+      <h3>Выплаты (× за линию, множитель ставки/5)</h3>
+      <div class="row" id="paytable"></div>
+    </div>
+  </div>
+
+  <footer>
+    Демо-игра на виртуальные кредиты. Материал не связан с реальными денежными ставками.
+    Персонажи сгенерированы нейросетью и не изображают реальных людей.
+    18+ · Если игра перестаёт быть развлечением — сделай паузу.
+  </footer>
+</div>
+
+<script>
+/* ── символы ──
+   девушки = высокие выплаты, эмоты = низкие */
+var SYMS = [
+  {id:'g1', img:'girl1.jpg',  name:'Блонд',   w:5,  pays:[25, 75, 300]},
+  {id:'g2', img:'girl2.jpg',  name:'Брюнет',  w:5,  pays:[20, 60, 250]},
+  {id:'g3', img:'girl3.jpg',  name:'Рыжая',   w:5,  pays:[18, 50, 200]},
+  {id:'g4', img:'girl4.jpg',  name:'Шатен',   w:5,  pays:[15, 40, 150]},
+  {id:'7',  ico:'7️⃣',         name:'Семёрка', w:9,  pays:[8, 25, 80]},
+  {id:'bell',ico:'🔔',         name:'Колокол', w:12, pays:[5, 15, 50]},
+  {id:'chip',ico:'🎲',         name:'Чип',     w:16, pays:[3, 10, 30]},
+  {id:'ch', ico:'🍒',          name:'Вишня',   w:20, pays:[2, 6, 20]}
+];
+var WEIGHTED = [];
+SYMS.forEach(function(s){ for(var i=0;i<s.w;i++) WEIGHTED.push(s); });
+function randSym(){ return WEIGHTED[Math.floor(Math.random()*WEIGHTED.length)]; }
+
+/* ── линии: 3 ряда × 5 барабанов ──
+   5 линий: верх, центр, низ, V, Λ */
+var ROWS=3, COLS=5;
+var LINES = [
+  [1,1,1,1,1],
+  [0,0,0,0,0],
+  [2,2,2,2,2],
+  [0,1,2,1,0],
+  [2,1,0,1,2]
+];
+
+var balance=1000, bet=25, spinning=false;
+var grid=[]; // grid[col][row] = symbol
+
+var reelsEl=document.getElementById('reels');
+var cols=[];
+for(var c=0;c<COLS;c++){
+  var reel=document.createElement('div'); reel.className='reel';
+  var col=document.createElement('div'); col.className='col';
+  reel.appendChild(col); reelsEl.appendChild(reel); cols.push(col);
+}
+
+function cellHTML(sym){
+  if(sym.img) return '<img src="'+sym.img+'" alt="'+sym.name+'"><span class="tag">'+sym.name+'</span>';
+  return '<span class="ico">'+sym.ico+'</span>';
+}
+function render(){
+  for(var c=0;c<COLS;c++){
+    cols[c].innerHTML='';
+    for(var r=0;r<ROWS;r++){
+      var s=grid[c][r];
+      var d=document.createElement('div');
+      d.className='cell'; d.dataset.c=c; d.dataset.r=r;
+      d.innerHTML=cellHTML(s);
+      cols[c].appendChild(d);
+    }
+  }
+}
+function fillRandom(){
+  grid=[];
+  for(var c=0;c<COLS;c++){ grid[c]=[]; for(var r=0;r<ROWS;r++) grid[c][r]=randSym(); }
+}
+fillRandom(); render();
+
+function fmt(n){ return n.toLocaleString('ru-RU'); }
+function updHUD(){
+  document.getElementById('balance').textContent=fmt(balance);
+  document.getElementById('bet').textContent=fmt(bet);
+}
+
+/* ── выплаты ── */
+document.getElementById('paytable').innerHTML = SYMS.map(function(s){
+  var visual = s.img ? '<img src="'+s.img+'" alt="">' : '<span class="ico">'+s.ico+'</span>';
+  return '<div class="paycard">'+visual+'<div class="nm">'+s.name+'</div>'+
+    '<div class="x"><b>×'+s.pays[0]+'</b> / <b>×'+s.pays[1]+'</b> / <b>×'+s.pays[2]+'</b></div></div>';
+}).join('');
+
+/* ── спин ── */
+var msgEl=document.getElementById('msg'), spinBtn=document.getElementById('spinBtn');
+spinBtn.onclick=spin;
+document.getElementById('betup').onclick=function(){ if(!spinning){ bet=Math.min(500,bet+25); updHUD(); } };
+document.getElementById('betdown').onclick=function(){ if(!spinning){ bet=Math.max(25,bet-25); updHUD(); } };
+
+function spin(){
+  if(spinning || balance<bet) {
+    if(balance<bet) msgEl.className='msg'; msgEl.textContent = balance<bet ? 'Недостаточно кредитов — уменьши ставку' : msgEl.textContent;
+    if(balance<bet) return;
+  }
+  spinning=true; spinBtn.disabled=true; balance-=bet; updHUD();
+  msgEl.className='msg'; msgEl.textContent='Крутим…';
+  document.querySelectorAll('.reel').forEach(function(r){r.classList.add('spin')});
+
+  var newGrid=[];
+  for(var c=0;c<COLS;c++){ newGrid[c]=[]; for(var r=0;r<ROWS;r++) newGrid[c][r]=randSym(); }
+
+  // имитация прокрутки: 14 тиков, каждый барабан стартует/останавливается со сдвигом
+  var t=0, T=14;
+  var scroll=setInterval(function(){
+    t++;
+    for(var c=0;c<COLS;c++){
+      var stopAt = 6 + c*2;           // барабан c останавливается на тике stopAt
+      if(t < stopAt){
+        var tmp=[]; for(var r=0;r<ROWS;r++) tmp[r]=randSym();
+        cols[c].innerHTML = tmp.map(function(s){return '<div class="cell">'+cellHTML(s)+'</div>'}).join('');
+      } else {
+        grid[c]=newGrid[c];
+        cols[c].innerHTML = '';
+        for(var r=0;r<ROWS;r++){
+          var d=document.createElement('div'); d.className='cell'; d.innerHTML=cellHTML(grid[c][r]);
+          cols[c].appendChild(d);
+        }
+      }
+    }
+    if(t>=T){
+      clearInterval(scroll);
+      document.querySelectorAll('.reel').forEach(function(r){r.classList.remove('spin')});
+      settle();
+    }
+  }, 90);
+}
+
+/* ── расчёт выигрыша ── */
+function settle(){
+  var lineBet = bet/5, totalWin=0, winCells=[];
+  LINES.forEach(function(line, li){
+    var first=grid[0][line[0]], count=1;
+    while(count<COLS && grid[count][line[count]].id===first.id) count++;
+    if(count>=3){
+      // «дикий» бонус: любая девушка на линии из 3+ эмотов добавляет ×2
+      var pay = first.pays[count-3]*lineBet;
+      totalWin += pay;
+      for(var i=0;i<count;i++) winCells.push([i, line[i]]);
+    }
+  });
+  if(totalWin>0){
+    balance+=Math.round(totalWin);
+    msgEl.className='msg win';
+    msgEl.textContent='ВЫИГРЫШ +'+fmt(Math.round(totalWin))+'!';
+    winCells.forEach(function(p){
+      var el=document.querySelector('.cell[data-c="'+p[0]+'"][data-r="'+p[1]+'"]');
+      if(el) el.classList.add('hl');
+    });
+    var fl=document.getElementById('flash'); fl.classList.add('on');
+    setTimeout(function(){ fl.classList.remove('on'); }, 900);
+  } else {
+    msgEl.className='msg'; msgEl.textContent='Мимо — крути ещё!';
+  }
+  updHUD(); spinning=false; spinBtn.disabled=false;
+}
+updHUD();
+</script>
+</body>
+</html>
